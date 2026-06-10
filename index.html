@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Personal Productivity Dashboard - Manage your daily tasks with ease">
+    <title>Productivity Dashboard | DecodeLabs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- HEADER: Branding and primary site identity -->
+    <header class="app-header" role="banner">
+        <div class="header-content">
+            <h1 class="app-title">Productivity Dashboard</h1>
+            <p class="app-subtitle">Stay focused. Stay organized.</p>
+        </div>
+    </header>
+
+    <!-- NAV: Primary navigation -->
+    <nav class="app-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+            <li><a href="#" class="nav-link active" aria-current="page">Dashboard</a></li>
+            <li><a href="#" class="nav-link">Settings</a></li>
+            <li><a href="#" class="nav-link">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN: Primary content area -->
+    <main class="app-main" id="main-content" role="main">
+        <!-- Task Input Section -->
+        <section class="task-input-section" aria-labelledby="add-task-heading">
+            <h2 id="add-task-heading" class="section-heading">Add a New Task</h2>
+            
+            <form class="task-form" id="taskForm" novalidate>
+                <div class="form-group">
+                    <label for="taskInput" class="form-label">Task Description</label>
+                    <input
+                        type="text"
+                        id="taskInput"
+                        class="form-input"
+                        placeholder="What do you need to do?"
+                        autocomplete="off"
+                        maxlength="100"
+                        required
+                        aria-describedby="taskInputHint"
+                    >
+                    <span id="taskInputHint" class="form-hint">Enter a task (max 100 characters)</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" aria-label="Add new task to list">
+                    + Add Task
+                </button>
+            </form>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="task-filter-section" aria-labelledby="filter-heading">
+            <h2 id="filter-heading" class="sr-only">Filter Tasks</h2>
+            <div class="filter-buttons" role="group" aria-label="Task filters">
+                <button class="btn btn-filter active" data-filter="all" aria-pressed="true">
+                    All Tasks
+                </button>
+                <button class="btn btn-filter" data-filter="pending" aria-pressed="false">
+                    Pending
+                </button>
+                <button class="btn btn-filter" data-filter="completed" aria-pressed="false">
+                    Completed
+                </button>
+            </div>
+        </section>
+
+        <!-- Task List Section -->
+        <section class="task-list-section" aria-labelledby="tasks-heading" aria-live="polite" aria-atomic="true">
+            <h2 id="tasks-heading" class="section-heading">Your Tasks</h2>
+            
+            <div id="taskContainer" class="task-container" role="list">
+                <!-- Tasks will be inserted here by JavaScript -->
+            </div>
+
+            <!-- Empty State Message -->
+            <div id="emptyState" class="empty-state" role="status" aria-live="polite">
+                <p>No tasks yet. Add one above to get started!</p>
+            </div>
+
+            <!-- Task Counter for Screen Readers -->
+            <div id="taskCounter" class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                <!-- Updated dynamically by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Summary Stats Section (Hidden on mobile, shown on desktop) -->
+        <section class="task-summary-section" aria-labelledby="summary-heading">
+            <h2 id="summary-heading" class="section-heading">Progress Summary</h2>
+            
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <p class="summary-label">Total Tasks</p>
+                    <p id="totalTasks" class="summary-value">0</p>
+                </div>
+                <div class="summary-card">
+                    <p class="summary-label">Completed</p>
+                    <p id="completedTasks" class="summary-value">0</p>
+                </div>
+                <div class="summary-card">
+                    <p class="summary-label">Pending</p>
+                    <p id="pendingTasks" class="summary-value">0</p>
+                </div>
+            </div>
+
+            <div class="progress-bar-container">
+                <label for="progressBar" class="progress-label">Completion Progress</label>
+                <progress id="progressBar" class="progress-bar" value="0" max="100" aria-label="Overall task completion percentage"></progress>
+                <p id="progressPercentage" class="progress-percentage">0%</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER: Copyright and additional info -->
+    <footer class="app-footer" role="contentinfo">
+        <p>&copy; 2024 DecodeLabs. All rights reserved.</p>
+        <p class="footer-credit">Built with semantic HTML5, CSS3, and vanilla JavaScript.</p>
+    </footer>
+
+    <!-- Script: Business logic and interactivity -->
+    <script src="script.js"></script>
+</body>
+</html>

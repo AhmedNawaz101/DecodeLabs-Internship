@@ -1,0 +1,644 @@
+/* =========================================
+   PERSONAL PRODUCTIVITY DASHBOARD - STYLES
+   Mobile-First Design Approach
+   Colors: Mocha Mousse #A5856F, Ethereal Blue #A0D4E0, Moonlit Grey #F2F0EA
+   ========================================= */
+
+/* =========================================
+   1. ROOT & GLOBAL STYLES
+   ========================================= */
+
+:root {
+    /* Color Palette */
+    --color-primary: #A5856F;      /* Mocha Mousse */
+    --color-accent: #A0D4E0;       /* Ethereal Blue */
+    --color-light-bg: #F2F0EA;     /* Moonlit Grey */
+    --color-dark-text: #2C2C2C;    /* Near black */
+    --color-light-text: #666666;   /* Medium grey */
+    --color-border: #D4D1C8;       /* Light border */
+    --color-success: #7CB342;      /* Success green */
+    --color-error: #D32F2F;        /* Error red */
+
+    /* Typography */
+    --font-headline: 'Montserrat', 'Inter', sans-serif;
+    --font-body: 'Roboto', 'Open Sans', sans-serif;
+    --font-size-base: 16px;
+    --font-size-sm: 14px;
+    --font-size-lg: 18px;
+    --font-size-xl: 24px;
+    --font-size-2xl: 32px;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
+
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.2);
+
+    /* Transitions */
+    --transition-fast: 150ms ease-in-out;
+    --transition-base: 250ms ease-in-out;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+    color: var(--color-dark-text);
+    background-color: var(--color-light-bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* =========================================
+   2. ACCESSIBILITY - SCREEN READER ONLY
+   ========================================= */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* =========================================
+   3. TYPOGRAPHY
+   ========================================= */
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-headline);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.3;
+    margin-bottom: var(--spacing-sm);
+}
+
+h1 {
+    font-size: var(--font-size-2xl);
+}
+
+h2 {
+    font-size: var(--font-size-xl);
+}
+
+h3 {
+    font-size: var(--font-size-lg);
+}
+
+p {
+    margin-bottom: var(--spacing-sm);
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover,
+a:focus {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+a:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* =========================================
+   4. HEADER SECTION
+   ========================================= */
+
+.app-header {
+    background-color: var(--color-primary);
+    color: white;
+    padding: var(--spacing-lg) var(--spacing-md);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.app-title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--spacing-xs);
+}
+
+.app-subtitle {
+    font-size: var(--font-size-sm);
+    opacity: 0.9;
+    font-weight: var(--font-weight-regular);
+}
+
+/* =========================================
+   5. NAVIGATION SECTION
+   ========================================= */
+
+.app-nav {
+    background-color: white;
+    border-bottom: 2px solid var(--color-border);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-list {
+    list-style: none;
+    display: flex;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.nav-link {
+    display: inline-block;
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-weight: var(--font-weight-medium);
+    border-bottom: 3px solid transparent;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-link:hover,
+.nav-link:focus {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-accent);
+    outline: none;
+}
+
+.nav-link.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+/* =========================================
+   6. MAIN CONTENT LAYOUT (MOBILE-FIRST)
+   ========================================= */
+
+.app-main {
+    flex: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: var(--spacing-lg) var(--spacing-md);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+}
+
+.section-heading {
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-md);
+    font-size: var(--font-size-lg);
+}
+
+/* =========================================
+   7. TASK INPUT SECTION
+   ========================================= */
+
+.task-input-section {
+    background-color: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-label {
+    display: block;
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-dark-text);
+}
+
+.form-input {
+    width: 100%;
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(165, 133, 111, 0.1);
+}
+
+.form-input::placeholder {
+    color: var(--color-light-text);
+}
+
+.form-hint {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-light-text);
+    margin-top: var(--spacing-xs);
+}
+
+/* =========================================
+   8. BUTTON STYLES
+   ========================================= */
+
+.btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: var(--font-body);
+    text-align: center;
+    display: inline-block;
+}
+
+.btn:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* Primary Button */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+    width: 100%;
+    padding: var(--spacing-md);
+    font-size: var(--font-size-lg);
+}
+
+.btn-primary:hover {
+    background-color: #956a52;
+    box-shadow: var(--shadow-md);
+}
+
+.btn-primary:active {
+    background-color: #7d5841;
+}
+
+/* Filter Button */
+.btn-filter {
+    background-color: var(--color-light-bg);
+    color: var(--color-dark-text);
+    border: 2px solid var(--color-border);
+    padding: var(--spacing-sm) var(--spacing-md);
+    flex: 1;
+}
+
+.btn-filter:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-filter.active {
+    background-color: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+/* Delete Button */
+.btn-delete {
+    background-color: #f5f5f5;
+    color: var(--color-error);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    border: 1px solid var(--color-border);
+}
+
+.btn-delete:hover {
+    background-color: var(--color-error);
+    color: white;
+}
+
+/* =========================================
+   9. TASK FILTER SECTION
+   ========================================= */
+
+.task-filter-section {
+    background-color: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+/* =========================================
+   10. TASK LIST SECTION
+   ========================================= */
+
+.task-list-section {
+    background-color: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.task-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    list-style: none;
+}
+
+.task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-left: 4px solid var(--color-accent);
+    background-color: #fafafa;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.task-item:hover {
+    box-shadow: var(--shadow-sm);
+    background-color: white;
+}
+
+.task-item.completed {
+    opacity: 0.7;
+    border-left-color: var(--color-success);
+}
+
+.task-item.completed .task-text {
+    text-decoration: line-through;
+    color: var(--color-light-text);
+}
+
+.task-checkbox {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.task-checkbox:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.task-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.task-text {
+    font-size: var(--font-size-base);
+    color: var(--color-dark-text);
+    word-break: break-word;
+}
+
+.task-meta {
+    font-size: var(--font-size-sm);
+    color: var(--color-light-text);
+}
+
+.task-actions {
+    flex-shrink: 0;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-xl) var(--spacing-md);
+    color: var(--color-light-text);
+    font-style: italic;
+}
+
+/* =========================================
+   11. SUMMARY SECTION (Hidden on mobile)
+   ========================================= */
+
+.task-summary-section {
+    display: none;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.summary-card {
+    background-color: #fafafa;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--color-accent);
+    text-align: center;
+}
+
+.summary-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-light-text);
+    margin-bottom: var(--spacing-xs);
+}
+
+.summary-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}
+
+.progress-bar-container {
+    background-color: #fafafa;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+}
+
+.progress-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--spacing-sm);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 12px;
+    border-radius: 6px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--color-border);
+}
+
+.progress-bar::-webkit-progress-bar {
+    background-color: var(--color-border);
+    border-radius: 6px;
+}
+
+.progress-bar::-webkit-progress-value {
+    background-color: var(--color-primary);
+    border-radius: 6px;
+}
+
+.progress-bar::-moz-progress-bar {
+    background-color: var(--color-primary);
+    border-radius: 6px;
+}
+
+.progress-percentage {
+    font-size: var(--font-size-sm);
+    color: var(--color-light-text);
+    margin-top: var(--spacing-sm);
+    text-align: center;
+}
+
+/* =========================================
+   12. FOOTER SECTION
+   ========================================= */
+
+.app-footer {
+    background-color: var(--color-primary);
+    color: white;
+    padding: var(--spacing-lg) var(--spacing-md);
+    text-align: center;
+    margin-top: auto;
+    font-size: var(--font-size-sm);
+}
+
+.app-footer p {
+    margin-bottom: var(--spacing-xs);
+}
+
+.footer-credit {
+    opacity: 0.9;
+    font-size: 12px;
+}
+
+/* =========================================
+   13. TABLET BREAKPOINT (769px+)
+   ========================================= */
+
+@media (min-width: 769px) {
+    .app-main {
+        grid-template-columns: 2fr 1fr;
+        gap: var(--spacing-lg);
+    }
+
+    .task-summary-section {
+        display: block;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .task-list-section {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .task-input-section {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .task-filter-section {
+        grid-column: 1;
+        grid-row: 1.5;
+    }
+
+    .nav-list {
+        justify-content: center;
+    }
+
+    .btn-primary {
+        width: auto;
+    }
+
+    .filter-buttons {
+        gap: var(--spacing-md);
+    }
+}
+
+/* =========================================
+   14. DESKTOP BREAKPOINT (1024px+)
+   ========================================= */
+
+@media (min-width: 1024px) {
+    .app-header {
+        text-align: left;
+        padding: var(--spacing-lg);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .app-title {
+        font-size: var(--font-size-2xl);
+    }
+
+    .app-subtitle {
+        display: none;
+    }
+}
+
+/* =========================================
+   15. PRINT STYLES
+   ========================================= */
+
+@media print {
+    .app-nav,
+    .task-input-section,
+    .task-filter-section,
+    .btn {
+        display: none;
+    }
+
+    .app-main {
+        padding: 0;
+    }
+}
