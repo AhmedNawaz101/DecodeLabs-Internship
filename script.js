@@ -1,118 +1,108 @@
 /* =========================================
    PERSONAL PRODUCTIVITY DASHBOARD - LOGIC
-   Minimalistic State Management
+   Async API Integration (Full Stack)
    ========================================= */
 
-/**
- * Task Manager State
- * Maintains the single source of truth for all tasks
- */
+const API_BASE_URL = 'http://127.0.0.1:8000';
+
+const TaskAPI = {
+    getTasks: async () => {
+        const response = await fetch(`${API_BASE_URL}/tasks`);
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        return await response.json();
+    },
+    createTask: async (title) => {
+        const response = await fetch(`${API_BASE_URL}/tasks`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: title, completed: false })
+        });
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(`API Error: ${err.message || response.statusText}`);
+        }
+        return await response.json();
+    },
+    updateTask: async (id, completed) => {
+        const response = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ completed: completed })
+        });
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        return await response.json();
+    },
+    deleteTask: async (id) => {
+        const response = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+            method: 'DELETE'
+        });
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        return true;
+    }
+};
+
 class TaskManager {
     constructor() {
-        this.tasks = this.loadTasks();
+        this.tasks = [];
         this.currentFilter = 'all';
     }
 
-    /**
-     * Load tasks from localStorage
-     * Falls back to sample tasks if empty
-     */
-    loadTasks() {
-        const stored = localStorage.getItem('tasks');
-        if (stored) {
-            return JSON.parse(stored);
+    async init() {
+        try {
+            this.tasks = await TaskAPI.getTasks();
+            // Sort by newest first just in case
+            this.tasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        } catch (error) {
+            console.error("Failed to fetch initial tasks:", error);
+            this.tasks = [];
         }
-        // Sample tasks for demo
-        return [
-            { id: 1, text: 'Buy groceries', completed: false, createdAt: new Date().toISOString() },
-            { id: 2, text: 'Complete project report', completed: true, createdAt: new Date().toISOString() },
-            { id: 3, text: 'Call mom', completed: false, createdAt: new Date().toISOString() },
-        ];
     }
 
-    /**
-     * Save tasks to localStorage
-     */
-    saveTasks() {
-        localStorage.setItem('tasks', JSON.stringify(this.tasks));
-    }
-
-    /**
-     * Add a new task
-     */
-    addTask(text) {
-        if (!text || text.trim().length === 0) {
-            throw new Error('Task text cannot be empty');
-        }
-
-        const task = {
-            id: Date.now(),
-            text: text.trim(),
-            completed: false,
-            createdAt: new Date().toISOString(),
-        };
-
+    async addTask(text) {
+        if (!text || text.trim().length === 0) throw new Error('Task text cannot be empty');
+        const task = await TaskAPI.createTask(text.trim());
         this.tasks.unshift(task);
-        this.saveTasks();
         return task;
     }
 
-    /**
-     * Toggle task completion status
-     */
-    toggleTask(id) {
-        const task = this.tasks.find(t => t.id === id);
-        if (task) {
-            task.completed = !task.completed;
-            this.saveTasks();
-            return task;
+    async toggleTask(id) {
+        const taskIndex = this.tasks.findIndex(t => t.id === id || String(t.id) === String(id));
+        if (taskIndex > -1) {
+            const task = this.tasks[taskIndex];
+            const updatedTask = await TaskAPI.updateTask(task.id, !task.completed);
+            this.tasks[taskIndex] = updatedTask;
+            return updatedTask;
         }
         return null;
     }
 
-    /**
-     * Delete a task
-     */
-    deleteTask(id) {
-        const index = this.tasks.findIndex(t => t.id === id);
+    async deleteTask(id) {
+        const index = this.tasks.findIndex(t => t.id === id || String(t.id) === String(id));
         if (index > -1) {
+            const task = this.tasks[index];
+            await TaskAPI.deleteTask(task.id);
             this.tasks.splice(index, 1);
-            this.saveTasks();
             return true;
         }
         return false;
     }
 
-    /**
-     * Get filtered tasks based on current filter
-     */
     getFilteredTasks() {
         switch (this.currentFilter) {
-            case 'completed':
-                return this.tasks.filter(t => t.completed);
-            case 'pending':
-                return this.tasks.filter(t => !t.completed);
-            case 'all':
-            default:
-                return this.tasks;
+            case 'completed': return this.tasks.filter(t => t.completed);
+            case 'pending': return this.tasks.filter(t => !t.completed);
+            case 'all': default: return this.tasks;
         }
     }
 
-    /**
-     * Get stats for summary
-     */
     getStats() {
         const total = this.tasks.length;
         const completed = this.tasks.filter(t => t.completed).length;
         const pending = total - completed;
         const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
-
         return { total, completed, pending, percentage };
     }
 
-    /**
-     * Set filter and update view
-     */
     setFilter(filter) {
         if (['all', 'completed', 'pending'].includes(filter)) {
             this.currentFilter = filter;
@@ -122,10 +112,6 @@ class TaskManager {
     }
 }
 
-/**
- * UI Manager
- * Handles all DOM updates and user interactions
- */
 class UIManager {
     constructor(taskManager) {
         this.taskManager = taskManager;
@@ -142,125 +128,120 @@ class UIManager {
             progressPercentage: document.getElementById('progressPercentage'),
             taskCounter: document.getElementById('taskCounter'),
         };
-
         this.init();
     }
 
-    /**
-     * Initialize event listeners
-     */
-    init() {
+    async init() {
         this.elements.form.addEventListener('submit', (e) => this.handleAddTask(e));
         this.elements.filters.forEach(btn => {
             btn.addEventListener('click', (e) => this.handleFilterChange(e));
         });
+        
+        // Initial load from server
+        this.elements.container.innerHTML = '<p style="padding: 1rem; text-align: center; color: var(--text-secondary);">Loading tasks from server...</p>';
+        await this.taskManager.init();
         this.render();
     }
 
-    /**
-     * Handle task form submission
-     */
-    handleAddTask(e) {
+    async handleAddTask(e) {
         e.preventDefault();
-
         const text = this.elements.input.value.trim();
-
         if (!text) {
             this.showError('Please enter a task');
             return;
         }
+        
+        const btn = this.elements.form.querySelector('button');
+        const originalBtnText = btn.textContent;
+        btn.textContent = "Adding...";
+        btn.disabled = true;
 
         try {
-            this.taskManager.addTask(text);
+            await this.taskManager.addTask(text);
             this.elements.input.value = '';
             this.elements.input.focus();
             this.render();
             this.announceToScreenReader(`Task "${text}" added successfully`);
         } catch (error) {
             this.showError(error.message);
+        } finally {
+            btn.textContent = originalBtnText;
+            btn.disabled = false;
         }
     }
 
-    /**
-     * Handle filter button clicks
-     */
     handleFilterChange(e) {
         const filter = e.target.getAttribute('data-filter');
         this.taskManager.setFilter(filter);
-
-        // Update button states
         this.elements.filters.forEach(btn => {
             const isActive = btn.getAttribute('data-filter') === filter;
             btn.classList.toggle('active', isActive);
             btn.setAttribute('aria-pressed', isActive);
         });
-
         this.render();
         this.announceToScreenReader(`Showing ${filter} tasks`);
     }
 
-    /**
-     * Handle task checkbox toggle
-     */
-    handleToggleTask(id) {
-        this.taskManager.toggleTask(id);
-        this.render();
-        const task = this.taskManager.tasks.find(t => t.id === id);
-        if (task) {
-            const status = task.completed ? 'marked as complete' : 'marked as pending';
-            this.announceToScreenReader(`Task "${task.text}" ${status}`);
-        }
-    }
-
-    /**
-     * Handle task deletion
-     */
-    handleDeleteTask(id) {
-        const task = this.taskManager.tasks.find(t => t.id === id);
-        if (task && confirm(`Delete "${task.text}"?`)) {
-            this.taskManager.deleteTask(id);
+    async handleToggleTask(id, checkboxEl) {
+        checkboxEl.disabled = true;
+        try {
+            const updatedTask = await this.taskManager.toggleTask(id);
             this.render();
-            this.announceToScreenReader(`Task "${task.text}" deleted`);
+            if (updatedTask) {
+                const status = updatedTask.completed ? 'marked as complete' : 'marked as pending';
+                this.announceToScreenReader(`Task "${updatedTask.title}" ${status}`);
+            }
+        } catch(e) {
+            this.showError("Failed to update task: " + e.message);
+            checkboxEl.checked = !checkboxEl.checked; // Revert visually
+            checkboxEl.disabled = false;
         }
     }
 
-    /**
-     * Render all tasks and update UI
-     */
+    async handleDeleteTask(id, deleteBtnEl) {
+        const task = this.taskManager.tasks.find(t => String(t.id) === String(id));
+        if (task && confirm(`Delete "${task.title || task.text}"?`)) {
+            deleteBtnEl.disabled = true;
+            deleteBtnEl.textContent = "Deleting...";
+            try {
+                await this.taskManager.deleteTask(id);
+                this.render();
+                this.announceToScreenReader(`Task deleted`);
+            } catch(e) {
+                this.showError("Failed to delete task: " + e.message);
+                deleteBtnEl.disabled = false;
+                deleteBtnEl.textContent = "Delete";
+            }
+        }
+    }
+
     render() {
         this.renderTasks();
         this.updateSummary();
     }
 
-    /**
-     * Render task list
-     */
     renderTasks() {
         const filteredTasks = this.taskManager.getFilteredTasks();
         this.elements.container.innerHTML = '';
-
         if (filteredTasks.length === 0) {
             this.elements.emptyState.style.display = 'block';
             return;
         }
-
         this.elements.emptyState.style.display = 'none';
-
         filteredTasks.forEach(task => {
             const taskElement = this.createTaskElement(task);
             this.elements.container.appendChild(taskElement);
         });
     }
 
-    /**
-     * Create a single task element
-     */
     createTaskElement(task) {
         const li = document.createElement('li');
         li.className = `task-item ${task.completed ? 'completed' : ''}`;
         li.setAttribute('role', 'listitem');
         li.setAttribute('data-task-id', task.id);
-
+        
+        // Support API schema (title) or old schema fallback (text)
+        const titleText = task.title || task.text || "Untitled Task";
         const createdDate = new Date(task.createdAt).toLocaleDateString();
 
         li.innerHTML = `
@@ -268,17 +249,17 @@ class UIManager {
                 type="checkbox"
                 class="task-checkbox"
                 ${task.completed ? 'checked' : ''}
-                aria-label="Mark ${task.text} as ${task.completed ? 'pending' : 'complete'}"
+                aria-label="Mark ${this.escapeHtml(titleText)} as ${task.completed ? 'pending' : 'complete'}"
                 data-task-id="${task.id}"
             >
             <div class="task-content">
-                <span class="task-text">${this.escapeHtml(task.text)}</span>
+                <span class="task-text">${this.escapeHtml(titleText)}</span>
                 <span class="task-meta">Created: ${createdDate}</span>
             </div>
             <div class="task-actions">
                 <button
                     class="btn btn-delete"
-                    aria-label="Delete ${task.text}"
+                    aria-label="Delete ${this.escapeHtml(titleText)}"
                     data-delete-id="${task.id}"
                 >
                     Delete
@@ -286,45 +267,30 @@ class UIManager {
             </div>
         `;
 
-        // Event listeners for checkbox and delete button
-        li.querySelector('.task-checkbox').addEventListener('change', () => {
-            this.handleToggleTask(task.id);
+        li.querySelector('.task-checkbox').addEventListener('change', (e) => {
+            this.handleToggleTask(task.id, e.target);
         });
-
-        li.querySelector('.btn-delete').addEventListener('click', () => {
-            this.handleDeleteTask(task.id);
+        li.querySelector('.btn-delete').addEventListener('click', (e) => {
+            this.handleDeleteTask(task.id, e.target);
         });
-
         return li;
     }
 
-    /**
-     * Update summary stats
-     */
     updateSummary() {
         const stats = this.taskManager.getStats();
-
         this.elements.totalTasks.textContent = stats.total;
         this.elements.completedTasks.textContent = stats.completed;
         this.elements.pendingTasks.textContent = stats.pending;
         this.elements.progressBar.value = stats.percentage;
         this.elements.progressPercentage.textContent = `${stats.percentage}%`;
-
-        // Update screen reader announcement
         const message = `You have ${stats.total} total tasks, ${stats.completed} completed, ${stats.pending} pending. Progress: ${stats.percentage}%`;
         this.elements.taskCounter.textContent = message;
     }
 
-    /**
-     * Show error message to user
-     */
     showError(message) {
-        alert(message); // Simple error handling; can be improved with custom toast
+        alert(message);
     }
 
-    /**
-     * Announce message to screen readers (for dynamic updates)
-     */
     announceToScreenReader(message) {
         const announcement = document.createElement('div');
         announcement.className = 'sr-only';
@@ -332,14 +298,9 @@ class UIManager {
         announcement.setAttribute('aria-live', 'polite');
         announcement.textContent = message;
         document.body.appendChild(announcement);
-
-        // Remove after announcement
         setTimeout(() => announcement.remove(), 1000);
     }
 
-    /**
-     * Escape HTML to prevent XSS
-     */
     escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
@@ -347,13 +308,8 @@ class UIManager {
     }
 }
 
-/**
- * Initialize app on DOM ready
- */
 document.addEventListener('DOMContentLoaded', () => {
     const taskManager = new TaskManager();
     const uiManager = new UIManager(taskManager);
-
-    // Expose to global scope for debugging (optional)
     window.app = { taskManager, uiManager };
 });
