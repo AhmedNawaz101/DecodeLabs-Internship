@@ -14,13 +14,21 @@ models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Productivity Dashboard API")
 
-# Configure CORS for local development
+# Configure CORS — list explicit frontend origins (never use "*" with credentials)
+ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5500",   # VS Code Live Server
+    "http://localhost:5500",
+    "http://127.0.0.1:8000",   # FastAPI serving static files
+    "http://localhost:8000",
+    "null",                    # file:// protocol during local dev
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In production, replace with your frontend URL
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # --- Pydantic Models ---
@@ -109,3 +117,7 @@ def read_styles():
 @app.get("/script.js")
 def read_script():
     return FileResponse("../script.js")
+
+@app.get("/api.js")
+def read_api():
+    return FileResponse("../api.js")
