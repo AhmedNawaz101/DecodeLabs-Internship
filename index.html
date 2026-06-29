@@ -82,6 +82,18 @@
                 <p>No tasks yet. Add one above to get started!</p>
             </div>
 
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" role="status" aria-live="polite" hidden>
+                <p>Loading tasks from server…</p>
+            </div>
+
+            <!-- Backend Unavailable Fallback -->
+            <div id="fallbackState" class="fallback-state" role="alert" hidden>
+                <p class="fallback-title">Unable to connect to the server</p>
+                <p id="fallbackMessage" class="fallback-message">Please check that the API is running and try again.</p>
+                <button type="button" id="retryButton" class="btn btn-primary">Retry</button>
+            </div>
+
             <!-- Task Counter for Screen Readers -->
             <div id="taskCounter" class="sr-only" role="status" aria-live="polite" aria-atomic="true">
                 <!-- Updated dynamically by JavaScript -->
@@ -115,6 +127,9 @@
         </section>
     </main>
 
+    <!-- Toast notifications (replaces alert()) -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-relevant="additions"></div>
+
     <!-- FOOTER: Copyright and additional info -->
     <footer class="app-footer" role="contentinfo">
         <p>&copy; 2024 DecodeLabs. All rights reserved.</p>
@@ -122,6 +137,7 @@
     </footer>
 
     <!-- Script: Business logic and interactivity -->
+    <script src="api.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
